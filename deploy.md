@@ -135,7 +135,7 @@ git remote add origin git@github.com:<your-account-or-org>/x402-reliability-moni
 git push -u origin main
 ```
 
-Before pushing, confirm the tree contains no secrets or credentials (the monitor uses none), no `monitor.log`, and no `__pycache__`; `.gitignore` covers those. Nothing in the folder contains a `.git` directory yet. Decide whether generated history belongs in version control — it grows every run; some operators commit only the code/docs and publish `site/` from the home instead. GitHub Pages is optional: enable it from the repository settings on `main` (root) if a second public mirror is wanted; the Charter home's HTTPS address remains the primary deployment. No GitHub Actions workflow is included.
+Before pushing, confirm the tree contains no secrets or credentials (the monitor uses none), no `monitor.log`, and no `__pycache__`; `.gitignore` covers those. Nothing in the folder contains a `.git` directory yet. Decide whether generated history belongs in version control — it grows every run; some operators commit only the code/docs and publish `site/` from the home instead. GitHub Pages is already enabled on this repo from `main:/docs` (https://oleenwang.github.io/x402-monitor/), and `.github/workflows/tests.yml` plus `.github/workflows/monitor.yml` (cron `17 */6 * * *`) are active; a manual dispatch succeeded and updated docs/. The Charter home's HTTPS address remains the primary deployment once provisioned.
 
 ## Rollback / removal
 
