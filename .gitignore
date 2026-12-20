@@ -1,1 +1,6 @@
-# placeholder created to initialize the repository; replaced by the publish commit
+__pycache__/
+*.py[cod]
+*.tmp
+.monitor.lock
+monitor.log
+monitor.env

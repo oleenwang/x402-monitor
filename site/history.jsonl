@@ -1,0 +1,13 @@
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-text-extract","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":4236,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-table-normalize","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":7165,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-invoice-parse","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":3719,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-document-preview","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":2620,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-audit-endpoint","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":5301,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-audit-batch","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":2201,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"docsmith-reliability-report","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":2252,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"skdatalabs-stablecoin-reconcile","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":2022,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"skdatalabs-b2b-leads","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":3019,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"skdatalabs-b2b-partners","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":3270,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"skdatalabs-federal-award-winners","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":3575,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"popadex-disposable-income-compare","grade":"B","score":"11/14","passed":11,"total":14,"status":402,"failing":["extra_name","extra_version","discovery_document"],"latency_ms":2398,"error":null}
+{"generated_at":"2026-12-20T13:26:30Z","id":"popadex-tax-estimate","grade":"B","score":"11/14","passed":11,"total":14,"status":402,"failing":["extra_name","extra_version","discovery_document"],"latency_ms":5306,"error":null}

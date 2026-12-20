@@ -1,0 +1,80 @@
+[
+  {
+    "id": "docsmith-text-extract",
+    "url": "https://47.85.56.25.sslip.io/v1/text/extract",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: extract plain text plus metadata from PDF, DOCX, TXT, CSV, TSV, JSON or Markdown. Confirmed in /v1/pricing and /.well-known/x402."
+  },
+  {
+    "id": "docsmith-table-normalize",
+    "url": "https://47.85.56.25.sslip.io/v1/table/normalize",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: clean and normalize a CSV/TSV table. Confirmed in /v1/pricing and /.well-known/x402."
+  },
+  {
+    "id": "docsmith-invoice-parse",
+    "url": "https://47.85.56.25.sslip.io/v1/invoice/parse",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: rule-based extraction of amount, currency, date, vendor and invoice number from invoice text. Confirmed in /v1/pricing and /.well-known/x402."
+  },
+  {
+    "id": "docsmith-document-preview",
+    "url": "https://47.85.56.25.sslip.io/v1/document/preview",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: preview a document (file type, size, page count, first 2,000 characters) before paying for full extraction. Listed in /.well-known/x402 and /v1/pricing."
+  },
+  {
+    "id": "docsmith-audit-endpoint",
+    "url": "https://47.85.56.25.sslip.io/v1/audit/endpoint",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: live x402 v2 conformance audit of one advertised endpoint. Confirmed in /v1/pricing and /.well-known/x402."
+  },
+  {
+    "id": "docsmith-audit-batch",
+    "url": "https://47.85.56.25.sslip.io/v1/audit/batch",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: live x402 v2 conformance audit of up to 60 endpoints at once. Confirmed in /v1/pricing and /.well-known/x402."
+  },
+  {
+    "id": "docsmith-reliability-report",
+    "url": "https://47.85.56.25.sslip.io/v1/x402/reliability-report",
+    "owner_label": "DocSmith (our service)",
+    "note": "DocSmith document API: settlement reliability report for one x402 endpoint, built from the public vet402 observatory ledger. Confirmed in /v1/pricing and /.well-known/x402."
+  },
+  {
+    "id": "skdatalabs-stablecoin-reconcile",
+    "url": "https://api.skdatalabs.com/v1/accounting/stablecoin-reconcile",
+    "owner_label": "SKDataLabs (third party)",
+    "note": "SKDataLabs public API endpoint (accounting / stablecoin reconciliation). Third-party service, not operated by us."
+  },
+  {
+    "id": "skdatalabs-b2b-leads",
+    "url": "https://api.skdatalabs.com/v1/b2b/leads",
+    "owner_label": "SKDataLabs (third party)",
+    "note": "SKDataLabs public API endpoint (B2B leads). Third-party service, not operated by us."
+  },
+  {
+    "id": "skdatalabs-b2b-partners",
+    "url": "https://api.skdatalabs.com/v1/b2b/partners",
+    "owner_label": "SKDataLabs (third party)",
+    "note": "SKDataLabs public API endpoint (B2B partners). Third-party service, not operated by us."
+  },
+  {
+    "id": "skdatalabs-federal-award-winners",
+    "url": "https://api.skdatalabs.com/v1/b2b/federal-award-winners",
+    "owner_label": "SKDataLabs (third party)",
+    "note": "SKDataLabs public API endpoint (B2B federal award winners). Third-party service, not operated by us."
+  },
+  {
+    "id": "popadex-disposable-income-compare",
+    "url": "https://app.popadex.com/api/v1/calculations/disposable_income_compare",
+    "owner_label": "PopaDex (third party)",
+    "note": "PopaDex public calculations API endpoint (disposable income comparison). Third-party service, not operated by us; the checker tries unpaid GET then the POST fallback."
+  },
+  {
+    "id": "popadex-tax-estimate",
+    "url": "https://app.popadex.com/api/v1/calculations/tax_estimate",
+    "owner_label": "PopaDex (third party)",
+    "note": "PopaDex public calculations API endpoint (tax estimate). Third-party service, not operated by us; the checker tries unpaid GET then the POST fallback."
+  }
+]

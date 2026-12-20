@@ -1,0 +1,48 @@
+name: monitor
+
+on:
+  schedule:
+    # Every 6 hours, a few minutes past the hour (UTC). GitHub may delay scheduled runs.
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: x402-monitor-scheduled
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the repository
+        uses: actions/checkout@v4
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run the offline unit tests
+        run: python -m unittest discover -s tests
+      - name: Probe the fixed endpoint list and update docs
+        run: python monitor.py run --endpoints endpoints.json --out docs --timeout 10
+      - name: Commit updated docs snapshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs
+          if git diff --cached --quiet; then
+            echo "No docs changes to commit."
+          else
+            git commit -m "monitor: scheduled snapshot $(date -u +%Y-%m-%dT%H:%M:%SZ)"
+            git push origin HEAD:main
+          fi
+      - name: Upload generated site as an artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: x402-monitor-docs
+          path: docs/
+          if-no-files-found: error
+          retention-days: 30

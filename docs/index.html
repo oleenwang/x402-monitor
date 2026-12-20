@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Unpaid x402 v2 challenge conformance observations for a fixed list of public endpoints.">
+<title>x402 Public Reliability Monitor</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#ffffff;--ink:#17202a;--muted:#56616d;--line:#d8dee6;--accent:#1a5fb4;--ok:#17663a;--ok-bg:#e3f5e9;--b-bg:#dcecff;--b-ink:#124a8a;--c-bg:#fff1cc;--c-ink:#744d00;--f-bg:#fde3e1;--f-ink:#9b1c16;--code-bg:#eef1f5;--warn-bg:#fff8e1;--warn-line:#e0b64a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--panel:#171e27;--ink:#e8edf2;--muted:#a7b3c0;--line:#2d3946;--accent:#7cb2ff;--ok:#8ee0aa;--ok-bg:#173a26;--b-bg:#173257;--b-ink:#a9d1ff;--c-bg:#463914;--c-ink:#ffd77a;--f-bg:#4a1f1e;--f-ink:#ffb3ad;--code-bg:#222d3a;--warn-bg:#2c2614;--warn-line:#7c6425}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code,.ep-id,time{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;font-size:.88em}
+code{background:var(--code-bg);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:1.5rem 1.1rem 2.5rem}
+header.site{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.8rem;margin-bottom:1.1rem}
+header.site h1{font-size:1.45rem;line-height:1.2;margin:0}
+nav a{margin-left:1rem;font-weight:600;text-decoration:none}
+nav a:hover,nav a:focus{text-decoration:underline}
+.lede{font-size:1.03rem;margin:.35rem 0 1rem;max-width:80ch}
+.muted{color:var(--muted)}
+.meta-line{font-size:.9rem;color:var(--muted);margin:.2rem 0 1rem}
+.notice{border-left:5px solid var(--warn-line);background:var(--warn-bg);padding:.75rem .95rem;border-radius:6px;margin:0 0 1.1rem}
+.notice p{margin:0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:.7rem;margin:0 0 1.2rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem}
+.stat b{display:block;font-size:1.55rem;line-height:1.15}
+.stat span{font-size:.85rem;color:var(--muted)}
+.grade{display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;border-radius:9px;min-width:2.2rem;height:2.2rem;padding:0 .4rem;flex:none}
+.grade-A{background:var(--ok-bg);color:var(--ok)}
+.grade-B{background:var(--b-bg);color:var(--b-ink)}
+.grade-C{background:var(--c-bg);color:var(--c-ink)}
+.grade-F{background:var(--f-bg);color:var(--f-ink)}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+.filters button{font:inherit;font-size:.9rem;font-weight:600;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.32rem .8rem;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.filters button:hover{background:var(--code-bg)}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.05rem;margin:0 0 .9rem}
+.result[hidden]{display:none}
+.result-main{display:flex;flex-wrap:wrap;gap:.65rem .9rem;align-items:flex-start}
+.ident{flex:1 1 300px;min-width:0}
+.ident h2{font-size:1.06rem;margin:0 0 .15rem}
+.ident p{margin:0;overflow-wrap:anywhere;font-size:.9rem}
+.facts{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;margin:.15rem 0 0}
+.facts div{min-width:5.2rem}
+.facts dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.facts dd{margin:0;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.note{margin:.65rem 0 0;font-size:.92rem}
+.error{margin:.65rem 0 0;padding:.55rem .7rem;border-radius:7px;background:var(--f-bg);color:var(--f-ink);font-size:.9rem;overflow-wrap:anywhere}
+.failing{margin:.55rem 0 0;font-size:.9rem;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:600}
+.failed-ids code{margin-right:.25rem}
+details{margin-top:.7rem;border-top:1px solid var(--line);padding-top:.55rem}
+summary{cursor:pointer;font-weight:600;font-size:.9rem}
+table{border-collapse:collapse;width:100%;margin-top:.55rem;font-size:.88rem}
+caption{text-align:left;color:var(--muted);font-size:.85rem;padding-bottom:.3rem}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.42rem .45rem;overflow-wrap:anywhere}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-weight:700;font-size:.74rem;letter-spacing:.03em;text-transform:uppercase;border-radius:5px;padding:.08rem .4rem;white-space:nowrap}
+.pill.pass{background:var(--ok-bg);color:var(--ok)}
+.pill.fail{background:var(--f-bg);color:var(--f-ink)}
+.pill.skip{background:var(--code-bg);color:var(--muted)}
+.check-name{display:block;font-weight:600}
+.check-id{display:block;font-size:.8em;color:var(--muted)}
+footer{margin-top:1.8rem;border-top:1px solid var(--line);padding-top:.8rem;font-size:.86rem;color:var(--muted)}
+footer p{margin:.3rem 0}
+article.doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;margin:0 0 1rem}
+article.doc h2{font-size:1.08rem;margin:0 0 .45rem}
+article.doc h3{font-size:.98rem;margin:1rem 0 .35rem}
+article.doc p,article.doc li{max-width:88ch}
+article.doc ul,article.doc ol{padding-left:1.35rem}
+article.doc li{margin:.22rem 0}
+@media (max-width:640px){.wrap{padding:1rem .8rem 2rem}.facts{gap:.3rem .9rem}.facts div{min-width:4.6rem}}
+@media print{.filters{display:none}details{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><h1>x402 Public Reliability Monitor</h1><nav aria-label="Site"><a href="index.html" aria-current="page">Results</a><a href="methodology.html">Methodology</a></nav></header>
+<p class="lede">Automated <strong>unpaid</strong> challenge checks against a small, hand-curated list of public x402 v2 endpoints. This page reports what each endpoint returned at the timestamp below. It is not an endorsement and it does not test payment or delivery.</p>
+<p class="meta-line">Run generated: <time datetime="2026-12-20T13:26:30Z">2026-12-20T13:26:30Z</time> &middot; monitor v1.0 &middot; 13 endpoints probed</p>
+<div class="notice"><p><strong>Read this first:</strong> only the unpaid HTTP 402 challenge and the origin's discovery document are inspected. Nothing is signed or paid, so these grades say nothing about whether a service delivers after payment. Endpoints are third-party public services; results are observations that may change.</p></div>
+<section class="summary" aria-label="Grade counts"><div class="stat"><b>13</b><span>endpoints in this run</span></div><div class="stat"><b>11</b><span>grade A</span></div><div class="stat"><b>2</b><span>grade B</span></div><div class="stat"><b>0</b><span>grade C</span></div><div class="stat"><b>0</b><span>grade F</span></div><div class="stat"><b>0</b><span>no-response errors</span></div></section>
+<p class="muted">Grades: <strong>A</strong> all 14 checks pass &middot; <strong>B</strong> core handshake passes and 11&ndash;13 checks pass &middot; <strong>C</strong> core handshake passes and 7&ndash;10 checks pass &middot; <strong>F</strong> core handshake fails or fewer than 7 checks pass. <a href="methodology.html">How the checks work and what they do not cover</a>.</p>
+<div class="filters" id="filters" role="group" aria-label="Filter results by grade" hidden><button type="button" data-filter="all" aria-pressed="true">All (13)</button><button type="button" data-filter="A" aria-pressed="false">Grade A (11)</button><button type="button" data-filter="B" aria-pressed="false">Grade B (2)</button><button type="button" data-filter="C" aria-pressed="false">Grade C (0)</button><button type="button" data-filter="F" aria-pressed="false">Grade F (0)</button></div>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-text-extract</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/text/extract" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/text/extract</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>4236 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:30Z">2026-12-20T13:26:30Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: extract plain text plus metadata from PDF, DOCX, TXT, CSV, TSV, JSON or Markdown. Confirmed in /v1/pricing and /.well-known/x402.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3280 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/text/extract&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=20000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (959 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-table-normalize</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/table/normalize" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/table/normalize</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>7165 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:34Z">2026-12-20T13:26:34Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: clean and normalize a CSV/TSV table. Confirmed in /v1/pricing and /.well-known/x402.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3392 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/table/normalize&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=20000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (1123 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-invoice-parse</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/invoice/parse" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/invoice/parse</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>3719 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:42Z">2026-12-20T13:26:42Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: rule-based extraction of amount, currency, date, vendor and invoice number from invoice text. Confirmed in /v1/pricing and /.well-known/x402.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3108 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/invoice/parse&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=10000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (960 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-document-preview</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/document/preview" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/document/preview</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>2620 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:45Z">2026-12-20T13:26:45Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: preview a document (file type, size, page count, first 2,000 characters) before paying for full extraction. Listed in /.well-known/x402 and /v1/pricing.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3588 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/document/preview&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=10000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (1073 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-audit-endpoint</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/audit/endpoint" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/audit/endpoint</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>5301 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:48Z">2026-12-20T13:26:48Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: live x402 v2 conformance audit of one advertised endpoint. Confirmed in /v1/pricing and /.well-known/x402.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3388 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/audit/endpoint&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=49000000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (1184 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-audit-batch</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/audit/batch" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/audit/batch</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>2201 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:53Z">2026-12-20T13:26:53Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: live x402 v2 conformance audit of up to 60 endpoints at once. Confirmed in /v1/pricing and /.well-known/x402.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3028 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/audit/batch&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=149000000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (1086 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>DocSmith (our service)</h2>
+<p><code class="ep-id">docsmith-reliability-report</code> &middot; <a href="https://47.85.56.25.sslip.io/v1/x402/reliability-report" rel="noopener noreferrer nofollow">https://47.85.56.25.sslip.io/v1/x402/reliability-report</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>2252 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:55Z">2026-12-20T13:26:55Z</time></dd></div>
+</dl>
+</div>
+<p class="note">DocSmith document API: settlement reliability report for one x402 endpoint, built from the public vet402 observatory ledger. Confirmed in /v1/pricing and /.well-known/x402.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (3640 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://47.85.56.25.sslip.io/v1/x402/reliability-report&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=50000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (4784 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://47.85.56.25.sslip.io/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>SKDataLabs (third party)</h2>
+<p><code class="ep-id">skdatalabs-stablecoin-reconcile</code> &middot; <a href="https://api.skdatalabs.com/v1/accounting/stablecoin-reconcile" rel="noopener noreferrer nofollow">https://api.skdatalabs.com/v1/accounting/stablecoin-reconcile</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>2022 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:26:58Z">2026-12-20T13:26:58Z</time></dd></div>
+</dl>
+</div>
+<p class="note">SKDataLabs public API endpoint (accounting / stablecoin reconciliation). Third-party service, not operated by us.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (4440 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://api.skdatalabs.com/v1/accounting/stablecoin-reconcile&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 10 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=50000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (12485 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://api.skdatalabs.com/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>SKDataLabs (third party)</h2>
+<p><code class="ep-id">skdatalabs-b2b-leads</code> &middot; <a href="https://api.skdatalabs.com/v1/b2b/leads" rel="noopener noreferrer nofollow">https://api.skdatalabs.com/v1/b2b/leads</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>3019 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:27:00Z">2026-12-20T13:27:00Z</time></dd></div>
+</dl>
+</div>
+<p class="note">SKDataLabs public API endpoint (B2B leads). Third-party service, not operated by us.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (4264 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://api.skdatalabs.com/v1/b2b/leads&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 10 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=50000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (14912 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://api.skdatalabs.com/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>SKDataLabs (third party)</h2>
+<p><code class="ep-id">skdatalabs-b2b-partners</code> &middot; <a href="https://api.skdatalabs.com/v1/b2b/partners" rel="noopener noreferrer nofollow">https://api.skdatalabs.com/v1/b2b/partners</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>3270 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:27:03Z">2026-12-20T13:27:03Z</time></dd></div>
+</dl>
+</div>
+<p class="note">SKDataLabs public API endpoint (B2B partners). Third-party service, not operated by us.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (4188 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://api.skdatalabs.com/v1/b2b/partners&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 10 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=50000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (12154 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://api.skdatalabs.com/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="A">
+<div class="result-main">
+<span class="grade grade-A" aria-label="Grade A">A</span>
+<div class="ident">
+<h2>SKDataLabs (third party)</h2>
+<p><code class="ep-id">skdatalabs-federal-award-winners</code> &middot; <a href="https://api.skdatalabs.com/v1/b2b/federal-award-winners" rel="noopener noreferrer nofollow">https://api.skdatalabs.com/v1/b2b/federal-award-winners</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>14/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>3575 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:27:06Z">2026-12-20T13:27:06Z</time></dd></div>
+</dl>
+</div>
+<p class="note">SKDataLabs public API endpoint (B2B federal award winners). Third-party service, not operated by us.</p>
+<p class="failing"><span class="ok">No failing checks: all 14 passed.</span></p>
+<details><summary>Per-check detail (14 of 14 passed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>Endpoint returned HTTP 402 without payment.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (4208 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://api.skdatalabs.com/v1/b2b/federal-award-winners&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 10 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=50000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill pass">pass</span></td><td>extra.name is &quot;USD Coin&quot;.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill pass">pass</span></td><td>extra.version is &quot;2&quot;.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (12452 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill pass">pass</span></td><td>https://api.skdatalabs.com/.well-known/x402 returned HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="B">
+<div class="result-main">
+<span class="grade grade-B" aria-label="Grade B">B</span>
+<div class="ident">
+<h2>PopaDex (third party)</h2>
+<p><code class="ep-id">popadex-disposable-income-compare</code> &middot; <a href="https://app.popadex.com/api/v1/calculations/disposable_income_compare" rel="noopener noreferrer nofollow">https://app.popadex.com/api/v1/calculations/disposable_income_compare</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>11/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>2398 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:27:10Z">2026-12-20T13:27:10Z</time></dd></div>
+</dl>
+</div>
+<p class="note">PopaDex public calculations API endpoint (disposable income comparison). Third-party service, not operated by us; the checker tries unpaid GET then the POST fallback.</p>
+<p class="failing"><strong>Failing checks (3):</strong> <span class="failed-ids"><code>extra_name</code><code>extra_version</code><code>discovery_document</code></span></p>
+<details><summary>Per-check detail (11 of 14 passed, 3 failed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>POST returned HTTP 402 for an empty JSON body after GET returned HTTP 404.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (820 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://app.popadex.com/api/v1/calculations/disposable_income_compare&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=10000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill fail">fail</span></td><td>extra is missing or not an object; exact EVM payments require extra.name and extra.version.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill fail">fail</span></td><td>extra is missing or not an object; exact EVM payments require extra.name and extra.version.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (837 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill fail">fail</span></td><td>https://app.popadex.com/.well-known/x402 returned HTTP 204; expected HTTP 200.</td></tr></tbody></table></details>
+</article>
+<article class="result" data-grade="B">
+<div class="result-main">
+<span class="grade grade-B" aria-label="Grade B">B</span>
+<div class="ident">
+<h2>PopaDex (third party)</h2>
+<p><code class="ep-id">popadex-tax-estimate</code> &middot; <a href="https://app.popadex.com/api/v1/calculations/tax_estimate" rel="noopener noreferrer nofollow">https://app.popadex.com/api/v1/calculations/tax_estimate</a></p>
+</div>
+<dl class="facts">
+<div><dt>Score</dt><dd>11/14 checks</dd></div>
+<div><dt>HTTP status</dt><dd>HTTP 402</dd></div>
+<div><dt>Probe wall time</dt><dd>5306 ms</dd></div>
+<div><dt>Checked (UTC)</dt><dd><time datetime="2026-12-20T13:27:12Z">2026-12-20T13:27:12Z</time></dd></div>
+</dl>
+</div>
+<p class="note">PopaDex public calculations API endpoint (tax estimate). Third-party service, not operated by us; the checker tries unpaid GET then the POST fallback.</p>
+<p class="failing"><strong>Failing checks (3):</strong> <span class="failed-ids"><code>extra_name</code><code>extra_version</code><code>discovery_document</code></span></p>
+<details><summary>Per-check detail (11 of 14 passed, 3 failed)</summary><table class="checks"><caption>All 14 checks for this endpoint, in report order. Skipped checks are not counted as passed.</caption><thead><tr><th scope="col">Check</th><th scope="col">Result</th><th scope="col">Observation</th></tr></thead><tbody><tr><td><span class="check-name">Returns HTTP 402 for an unpaid request</span><span class="check-id">http_402</span></td><td><span class="pill pass">pass</span></td><td>POST returned HTTP 402 for an empty JSON body after GET returned HTTP 404.</td></tr><tr><td><span class="check-name">PAYMENT-REQUIRED header decodes to JSON</span><span class="check-id">payment_required_header</span></td><td><span class="pill pass">pass</span></td><td>Header is present and decodes to a JSON object (784 encoded characters).</td></tr><tr><td><span class="check-name">x402Version is 2</span><span class="check-id">x402_version</span></td><td><span class="pill pass">pass</span></td><td>x402Version is the integer 2.</td></tr><tr><td><span class="check-name">resource is an object with a url string</span><span class="check-id">resource_object</span></td><td><span class="pill pass">pass</span></td><td>resource.url is &quot;https://app.popadex.com/api/v1/calculations/tax_estimate&quot;.</td></tr><tr><td><span class="check-name">accepts is a non-empty array</span><span class="check-id">accepts_array</span></td><td><span class="pill pass">pass</span></td><td>accepts contains 1 payment option(s).</td></tr><tr><td><span class="check-name">First payment option uses scheme exact</span><span class="check-id">scheme_exact</span></td><td><span class="pill pass">pass</span></td><td>accepts[0].scheme is &quot;exact&quot;.</td></tr><tr><td><span class="check-name">Network is a valid CAIP-2 ID</span><span class="check-id">network_caip2</span></td><td><span class="pill pass">pass</span></td><td>Network is eip155:8453 (CAIP-2).</td></tr><tr><td><span class="check-name">Asset address is valid for the network</span><span class="check-id">asset_format</span></td><td><span class="pill pass">pass</span></td><td>Asset is a valid 0x-prefixed 40-hex EVM token address.</td></tr><tr><td><span class="check-name">payTo is present and valid for the network</span><span class="check-id">payto_format</span></td><td><span class="pill pass">pass</span></td><td>payTo is a valid 0x-prefixed 40-hex EVM address.</td></tr><tr><td><span class="check-name">Amount is a positive integer string in atomic units</span><span class="check-id">amount_atomic</span></td><td><span class="pill pass">pass</span></td><td>amount=10000 — positive integer atomic-unit string(s).</td></tr><tr><td><span class="check-name">EVM exact extra.name is present</span><span class="check-id">extra_name</span></td><td><span class="pill fail">fail</span></td><td>extra is missing or not an object; exact EVM payments require extra.name and extra.version.</td></tr><tr><td><span class="check-name">EVM exact extra.version is present</span><span class="check-id">extra_version</span></td><td><span class="pill fail">fail</span></td><td>extra is missing or not an object; exact EVM payments require extra.name and extra.version.</td></tr><tr><td><span class="check-name">402 response body is a non-empty JSON object</span><span class="check-id">response_body_json</span></td><td><span class="pill pass">pass</span></td><td>Response body is a non-empty JSON object (798 bytes).</td></tr><tr><td><span class="check-name">/.well-known/x402 returns HTTP 200</span><span class="check-id">discovery_document</span></td><td><span class="pill fail">fail</span></td><td>https://app.popadex.com/.well-known/x402 returned HTTP 204; expected HTTP 200.</td></tr></tbody></table></details>
+</article>
+<footer><p>Results are automated observations from a single run at the timestamps shown, not a guarantee of future behaviour or service quality. <a href="methodology.html">Methodology, grading rules, and limits</a> &middot; <a href="latest.json">latest.json</a> &middot; <a href="endpoints.json">endpoints.json</a>.</p><p>Monitor v1.0. Only unpaid requests were sent. No external assets, trackers, or CDNs are loaded by this page.</p></footer>
+<script>
+(function(){
+  var box=document.getElementById("filters");
+  if(!box||!document.querySelectorAll)return;
+  var buttons=box.querySelectorAll("button[data-filter]");
+  var cards=document.querySelectorAll("article.result");
+  if(!buttons.length)return;
+  box.hidden=false;
+  Array.prototype.forEach.call(buttons,function(btn){
+    btn.addEventListener("click",function(){
+      var want=btn.getAttribute("data-filter");
+      Array.prototype.forEach.call(cards,function(card){
+        card.hidden=!(want==="all"||card.getAttribute("data-grade")===want);
+      });
+      Array.prototype.forEach.call(buttons,function(other){
+        other.setAttribute("aria-pressed",other===btn?"true":"false");
+      });
+    });
+  });
+})();
+</script>
+</div>
+</body>
+</html>

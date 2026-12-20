@@ -1,0 +1,25 @@
+test_bad_body_grades_b_only_body_check_fails (test_monitor.MonitorTestCase.test_bad_body_grades_b_only_body_check_fails) ... ok
+test_bad_header_grades_f (test_monitor.MonitorTestCase.test_bad_header_grades_f) ... ok
+test_cli_run_with_allow_local_env (test_monitor.MonitorTestCase.test_cli_run_with_allow_local_env) ... ok
+test_compliant_endpoint_grades_a (test_monitor.MonitorTestCase.test_compliant_endpoint_grades_a) ... ok
+test_dry_run_echoes_list_without_network_or_writes (test_monitor.MonitorTestCase.test_dry_run_echoes_list_without_network_or_writes) ... ok
+test_grade_b_missing_extra_version_and_discovery_failure (test_monitor.MonitorTestCase.test_grade_b_missing_extra_version_and_discovery_failure) ... ok
+test_grade_c_boundary_exact (test_monitor.MonitorTestCase.test_grade_c_boundary_exact) ... ok
+test_html_escapes_untrusted_labels_and_notes (test_monitor.MonitorTestCase.test_html_escapes_untrusted_labels_and_notes) ... ok
+test_load_endpoints_valid_and_invalid (test_monitor.MonitorTestCase.test_load_endpoints_valid_and_invalid) ... ok
+test_missing_header_grades_f_and_skips_downstream (test_monitor.MonitorTestCase.test_missing_header_grades_f_and_skips_downstream) ... ok
+test_non_402_after_get_and_post_grades_f (test_monitor.MonitorTestCase.test_non_402_after_get_and_post_grades_f) ... ok
+test_permit2_exemption_is_inherited (test_monitor.MonitorTestCase.test_permit2_exemption_is_inherited) ... ok
+test_post_fallback_selects_post_402_and_grades_a (test_monitor.MonitorTestCase.test_post_fallback_selects_post_402_and_grades_a) ... ok
+test_production_opener_honours_proxy_environment (test_monitor.MonitorTestCase.test_production_opener_honours_proxy_environment) ... ok
+test_redirects_are_followed_with_a_limit (test_monitor.MonitorTestCase.test_redirects_are_followed_with_a_limit) ... ok
+test_run_monitor_outputs_shape_history_append_and_html (test_monitor.MonitorTestCase.test_run_monitor_outputs_shape_history_append_and_html) ... ok
+test_shipped_endpoints_are_fixed_public_list (test_monitor.MonitorTestCase.test_shipped_endpoints_are_fixed_public_list) ... ok
+test_ssrf_guard_blocks_loopback_and_metadata_without_test_flag (test_monitor.MonitorTestCase.test_ssrf_guard_blocks_loopback_and_metadata_without_test_flag) ... ok
+test_timeout_is_enforced_and_recorded (test_monitor.MonitorTestCase.test_timeout_is_enforced_and_recorded) ... ok
+test_unreachable_endpoint_recorded_honestly_as_f (test_monitor.MonitorTestCase.test_unreachable_endpoint_recorded_honestly_as_f) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 10.323s
+
+OK

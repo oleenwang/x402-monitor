@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="What the unpaid x402 reliability monitor checks, what it does not check, and its limits.">
+<title>Methodology and limits - x402 Public Reliability Monitor</title>
+<style>
+:root{color-scheme:light dark;--bg:#f6f7f9;--panel:#ffffff;--ink:#17202a;--muted:#56616d;--line:#d8dee6;--accent:#1a5fb4;--ok:#17663a;--ok-bg:#e3f5e9;--b-bg:#dcecff;--b-ink:#124a8a;--c-bg:#fff1cc;--c-ink:#744d00;--f-bg:#fde3e1;--f-ink:#9b1c16;--code-bg:#eef1f5;--warn-bg:#fff8e1;--warn-line:#e0b64a}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--panel:#171e27;--ink:#e8edf2;--muted:#a7b3c0;--line:#2d3946;--accent:#7cb2ff;--ok:#8ee0aa;--ok-bg:#173a26;--b-bg:#173257;--b-ink:#a9d1ff;--c-bg:#463914;--c-ink:#ffd77a;--f-bg:#4a1f1e;--f-ink:#ffb3ad;--code-bg:#222d3a;--warn-bg:#2c2614;--warn-line:#7c6425}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+a{color:var(--accent)}
+code,.ep-id,time{font-family:ui-monospace,SFMono-Regular,Consolas,"Liberation Mono",Menlo,monospace;font-size:.88em}
+code{background:var(--code-bg);padding:.08em .35em;border-radius:4px;overflow-wrap:anywhere}
+.wrap{max-width:1120px;margin:0 auto;padding:1.5rem 1.1rem 2.5rem}
+header.site{display:flex;flex-wrap:wrap;gap:.5rem 1.25rem;align-items:baseline;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:.8rem;margin-bottom:1.1rem}
+header.site h1{font-size:1.45rem;line-height:1.2;margin:0}
+nav a{margin-left:1rem;font-weight:600;text-decoration:none}
+nav a:hover,nav a:focus{text-decoration:underline}
+.lede{font-size:1.03rem;margin:.35rem 0 1rem;max-width:80ch}
+.muted{color:var(--muted)}
+.meta-line{font-size:.9rem;color:var(--muted);margin:.2rem 0 1rem}
+.notice{border-left:5px solid var(--warn-line);background:var(--warn-bg);padding:.75rem .95rem;border-radius:6px;margin:0 0 1.1rem}
+.notice p{margin:0}
+.summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:.7rem;margin:0 0 1.2rem}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem}
+.stat b{display:block;font-size:1.55rem;line-height:1.15}
+.stat span{font-size:.85rem;color:var(--muted)}
+.grade{display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem;border-radius:9px;min-width:2.2rem;height:2.2rem;padding:0 .4rem;flex:none}
+.grade-A{background:var(--ok-bg);color:var(--ok)}
+.grade-B{background:var(--b-bg);color:var(--b-ink)}
+.grade-C{background:var(--c-bg);color:var(--c-ink)}
+.grade-F{background:var(--f-bg);color:var(--f-ink)}
+.filters{display:flex;flex-wrap:wrap;gap:.45rem;margin:0 0 1rem}
+.filters button{font:inherit;font-size:.9rem;font-weight:600;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:.32rem .8rem;cursor:pointer}
+.filters button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.filters button:hover{background:var(--code-bg)}
+.result{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.05rem;margin:0 0 .9rem}
+.result[hidden]{display:none}
+.result-main{display:flex;flex-wrap:wrap;gap:.65rem .9rem;align-items:flex-start}
+.ident{flex:1 1 300px;min-width:0}
+.ident h2{font-size:1.06rem;margin:0 0 .15rem}
+.ident p{margin:0;overflow-wrap:anywhere;font-size:.9rem}
+.facts{display:flex;flex-wrap:wrap;gap:.25rem 1.1rem;margin:.15rem 0 0}
+.facts div{min-width:5.2rem}
+.facts dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.facts dd{margin:0;font-size:.9rem;font-weight:600;overflow-wrap:anywhere}
+.note{margin:.65rem 0 0;font-size:.92rem}
+.error{margin:.65rem 0 0;padding:.55rem .7rem;border-radius:7px;background:var(--f-bg);color:var(--f-ink);font-size:.9rem;overflow-wrap:anywhere}
+.failing{margin:.55rem 0 0;font-size:.9rem;overflow-wrap:anywhere}
+.ok{color:var(--ok);font-weight:600}
+.failed-ids code{margin-right:.25rem}
+details{margin-top:.7rem;border-top:1px solid var(--line);padding-top:.55rem}
+summary{cursor:pointer;font-weight:600;font-size:.9rem}
+table{border-collapse:collapse;width:100%;margin-top:.55rem;font-size:.88rem}
+caption{text-align:left;color:var(--muted);font-size:.85rem;padding-bottom:.3rem}
+th,td{text-align:left;vertical-align:top;border-bottom:1px solid var(--line);padding:.42rem .45rem;overflow-wrap:anywhere}
+th{font-size:.78rem;text-transform:uppercase;letter-spacing:.03em;color:var(--muted)}
+tbody tr:last-child td{border-bottom:0}
+.pill{display:inline-block;font-weight:700;font-size:.74rem;letter-spacing:.03em;text-transform:uppercase;border-radius:5px;padding:.08rem .4rem;white-space:nowrap}
+.pill.pass{background:var(--ok-bg);color:var(--ok)}
+.pill.fail{background:var(--f-bg);color:var(--f-ink)}
+.pill.skip{background:var(--code-bg);color:var(--muted)}
+.check-name{display:block;font-weight:600}
+.check-id{display:block;font-size:.8em;color:var(--muted)}
+footer{margin-top:1.8rem;border-top:1px solid var(--line);padding-top:.8rem;font-size:.86rem;color:var(--muted)}
+footer p{margin:.3rem 0}
+article.doc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.15rem;margin:0 0 1rem}
+article.doc h2{font-size:1.08rem;margin:0 0 .45rem}
+article.doc h3{font-size:.98rem;margin:1rem 0 .35rem}
+article.doc p,article.doc li{max-width:88ch}
+article.doc ul,article.doc ol{padding-left:1.35rem}
+article.doc li{margin:.22rem 0}
+@media (max-width:640px){.wrap{padding:1rem .8rem 2rem}.facts{gap:.3rem .9rem}.facts div{min-width:4.6rem}}
+@media print{.filters{display:none}details{display:block}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site"><h1>x402 Public Reliability Monitor</h1><nav aria-label="Site"><a href="index.html">Results</a><a href="methodology.html" aria-current="page">Methodology</a></nav></header>
+<p class="lede">What the x402 Public Reliability Monitor checks, what it deliberately does not check, and the limits you should keep in mind when reading a grade.</p>
+<p class="meta-line">Monitor v1.0 &middot; this page was generated with the run at <time datetime="2026-12-20T13:26:30Z">2026-12-20T13:26:30Z</time> &middot; <a href="index.html">Back to results</a></p>
+<div class="notice"><p><strong>Short version:</strong> this is an unpaid challenge-conformance check on a fixed, manually curated sample. It never signs or pays, so it cannot tell you whether a service delivers what it promises after payment. A high grade is not an endorsement.</p></div>
+<article class="doc"><h2>What is checked</h2>
+<p>For each endpoint the monitor sends an <strong>unpaid GET</strong> request. If that response is not HTTP 402, it sends <strong>one unpaid POST fallback</strong> with an empty JSON object body and <code>Content-Type: application/json</code>. The first response that is HTTP 402 is graded; otherwise the GET response is graded. In a second request the monitor fetches <code>/.well-known/x402</code> on the endpoint's origin (HTTPS in production) and records whether it returns HTTP 200. Redirects are followed up to three hops and each hop is validated. The request timeout is a per-request deadline (default 10 seconds, configurable with <code>--timeout</code>). Bodies are inspected up to 64 KiB.</p>
+<p>The 14 checks, in report order:</p>
+<table class="checks"><caption>Checks inherited from the DocSmith x402-check backend.</caption><thead><tr><th scope="col">Check id</th><th scope="col">What it asks</th></tr></thead><tbody><tr><td><code>http_402</code></td><td>Returns HTTP 402 for an unpaid request</td></tr><tr><td><code>payment_required_header</code></td><td>PAYMENT-REQUIRED header decodes to JSON</td></tr><tr><td><code>x402_version</code></td><td>x402Version is 2</td></tr><tr><td><code>resource_object</code></td><td>resource is an object with a url string</td></tr><tr><td><code>accepts_array</code></td><td>accepts is a non-empty array</td></tr><tr><td><code>scheme_exact</code></td><td>First payment option uses scheme exact</td></tr><tr><td><code>network_caip2</code></td><td>Network is a valid CAIP-2 ID</td></tr><tr><td><code>asset_format</code></td><td>Asset address is valid for the network</td></tr><tr><td><code>payto_format</code></td><td>payTo is present and valid for the network</td></tr><tr><td><code>amount_atomic</code></td><td>Amount is a positive integer string in atomic units</td></tr><tr><td><code>extra_name</code></td><td>EVM exact extra.name is present</td></tr><tr><td><code>extra_version</code></td><td>EVM exact extra.version is present</td></tr><tr><td><code>response_body_json</code></td><td>402 response body is a non-empty JSON object</td></tr><tr><td><code>discovery_document</code></td><td>/.well-known/x402 returns HTTP 200</td></tr></tbody></table>
+<p>Only <code>accepts[0]</code> is inspected. For an exact payment on an EVM network, <code>extra.name</code> and <code>extra.version</code> are required unless the option declares <code>extra.assetTransferMethod == "permit2"</code>, in which case both are accepted as not required (the Permit2 exemption). Other checks are format-level: a CAIP-2 network id, an EVM/base58 asset and payTo format, and a positive integer atomic-unit amount string. These are syntax checks, not on-chain or cryptographic verification.</p>
+<h3>Grades</h3><ul>
+<li><strong>A</strong>: all 14 checks passed (13 endpoint checks plus the discovery document).</li>
+<li><strong>B</strong>: the core handshake passed (HTTP 402 and a decodable PAYMENT-REQUIRED JSON object) and 11&ndash;13 of 14 checks passed.</li>
+<li><strong>C</strong>: the core handshake passed and 7&ndash;10 of 14 checks passed.</li>
+<li><strong>F</strong>: the core handshake failed or fewer than 7 checks passed. No usable HTTP response also yields F, with an error recorded; skipped checks never count as passed.</li>
+</ul>
+<p>Grades describe challenge conformance for the first payment option at the moment of the request. They are not a score of product quality, price fairness, trustworthiness, or uptime.</p></article>
+<article class="doc"><h2>What is NOT checked</h2><ul>
+<li><strong>No payment, signing, or wallets.</strong> Requests carry no payment signature, authorization, API key, cookie, or credential. The monitor never spends money or transacts.</li>
+<li><strong>No post-payment behaviour.</strong> It does not test whether a paid call returns HTTP 200, delivers usable data, honours its description, settles on-chain, refunds, or responds within any paid latency target. No claim is made about delivery after payment.</li>
+<li><strong>No validation of the service behind the challenge.</strong> It does not verify who owns a payTo address, whether the operator label is accurate, or whether the token, price, or network is appropriate for the product. Operator labels are descriptive, not verified identity.</li>
+<li><strong>No other payment options or methods.</strong> Only <code>accepts[0]</code> is graded, and only GET plus the single POST fallback. Other accepts entries, methods, headers, or query parameters are not explored.</li>
+<li><strong>No discovery-catalog coverage.</strong> Only the endpoint origin's own <code>/.well-known/x402</code> response status is checked; its contents, other discovery registries, OpenAPI, agent cards, and pricing pages are not validated here.</li>
+<li><strong>No security, privacy, legal, rate-limit, SLA, or load testing</strong> of the third-party endpoints, and no ranking or census of the x402 ecosystem.</li>
+</ul></article>
+<article class="doc"><h2>Limits and how to read the results</h2><ul>
+<li><strong>Unpaid challenge only.</strong> A grade reflects whether the endpoint presents a well-formed x402 v2 challenge for an unpaid request, not whether it works when paid.</li>
+<li><strong>First accept option only.</strong> An endpoint may accept several payment options; a failure on <code>accepts[0]</code> or a pass on it does not describe the others.</li>
+<li><strong>Small, low-rate, manual sample.</strong> The list is fixed and hand-curated, not a census, leaderboard, or random sample. Probes are low-rate and manual; history is kept only as an append-only local log written by the runs that actually happened.</li>
+<li><strong>Third-party public services.</strong> Endpoints in the list are operated by us or by independent third parties. Inclusion is not an endorsement, partnership, or verification of ownership; labels state only who is believed to operate the endpoint.</li>
+<li><strong>Observations at a timestamp, and they may change.</strong> Results are a point-in-time observation and can differ from the next run because of endpoint changes, deploys, rate limits, network conditions, or the monitor's own egress IP or proxy being blocked. Errors are recorded as observed; an error may be on the monitor's side rather than the seller's.</li>
+<li><strong>Latency is probe wall time.</strong> The reported <code>latency_ms</code> is the wall-clock duration of the whole probe for that endpoint, including the GET, any POST fallback, the discovery request, and local validation. It is not paid-call latency and not a network benchmark.</li>
+<li><strong>Shared infrastructure.</strong> Requests may go out directly or through an HTTP proxy configured in the environment; the egress IP seen by the endpoint is whatever that route presents. Every hop's URL is checked by the SSRF guard on the monitor host before the request is opened; when a proxy is used, the proxy makes the final network connection.</li>
+<li><strong>Polite identification.</strong> Requests use the User-Agent <code>x402-reliability-monitor/1.0 (+https://github.com/oleenwang)</code> so operators can recognise and rate-limit the monitor.</li>
+</ul></article>
+<article class="doc"><h2>Outputs and reproducibility</h2><ul>
+<li><code>latest.json</code> is the complete result of the most recent run. Every count, grade, score, failing list, and timestamp is computed from the responses obtained in that run.</li>
+<li><code>history.jsonl</code> is append-only: each run appends one compact JSON object per endpoint, carrying the run timestamp, grade, score, HTTP status, failing ids, latency, and error. There are no synthetic or back-filled records.</li>
+<li><code>endpoints.json</code> is a snapshot of the fixed input list used for the run.</li>
+<li><code>index.html</code> and this page are static HTML generated from the same report with inline CSS and no external assets; reading them requires no JavaScript. A tiny inline script only enhances the results page with an optional grade filter.</li>
+</ul></article>
+<footer><p><a href="index.html">Back to results</a> &middot; <a href="latest.json">latest.json</a> &middot; <a href="endpoints.json">endpoints.json</a></p><p>Monitor v1.0. Standard-library Python only; no pip installs.</p></footer>
+</div>
+</body>
+</html>
