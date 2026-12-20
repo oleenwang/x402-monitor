@@ -2,7 +2,7 @@
 
 A small, self-contained monitor that sends **unpaid** HTTP probes to a fixed, hand-curated list of public x402 v2 endpoints, grades their challenge conformance, and writes a static dashboard plus JSON snapshots. It is the "x402 public reliability monitor" promised in the DocSmith Charter grant pitch.
 
-**Status (2026-12-20):** built and tested locally; one real probe has been run from the workspace host. Not yet deployed — the Charter home has not been provisioned yet. No spending, no host access, no GitHub changes. See [deploy.md](deploy.md) for the deployment runbook.
+**Status (2026-12-20):** built and tested (20 unit tests pass). Published on GitHub Pages at https://oleenwang.github.io/x402-monitor/ (public repo: https://github.com/oleenwang/x402-monitor); a manual `monitor.yml` run produced the second snapshot at 14:01:01Z. The Charter home has not been provisioned yet, so home deployment is pending. See [deploy.md](deploy.md) for the runbook.
 
 ## Why
 
