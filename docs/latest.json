@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-24T17:22:16Z",
+  "generated_at": "2026-12-24T18:54:11Z",
   "monitor_version": "1.0",
   "endpoints": [
     {
@@ -12,8 +12,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:16Z",
-      "latency_ms": 768,
+      "checked_at": "2026-12-24T18:54:11Z",
+      "latency_ms": 1067,
       "error": null,
       "note": "DocSmith document API: extract plain text plus metadata from PDF, DOCX, TXT, CSV, TSV, JSON or Markdown. Confirmed in /v1/pricing and /.well-known/x402.",
       "checks": [
@@ -113,8 +113,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:17Z",
-      "latency_ms": 622,
+      "checked_at": "2026-12-24T18:54:12Z",
+      "latency_ms": 1244,
       "error": null,
       "note": "DocSmith document API: clean and normalize a CSV/TSV table. Confirmed in /v1/pricing and /.well-known/x402.",
       "checks": [
@@ -214,8 +214,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:17Z",
-      "latency_ms": 410,
+      "checked_at": "2026-12-24T18:54:13Z",
+      "latency_ms": 589,
       "error": null,
       "note": "DocSmith document API: rule-based extraction of amount, currency, date, vendor and invoice number from invoice text. Confirmed in /v1/pricing and /.well-known/x402.",
       "checks": [
@@ -315,8 +315,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:18Z",
-      "latency_ms": 424,
+      "checked_at": "2026-12-24T18:54:14Z",
+      "latency_ms": 870,
       "error": null,
       "note": "DocSmith document API: preview a document (file type, size, page count, first 2,000 characters) before paying for full extraction. Listed in /.well-known/x402 and /v1/pricing.",
       "checks": [
@@ -416,8 +416,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:18Z",
-      "latency_ms": 306,
+      "checked_at": "2026-12-24T18:54:15Z",
+      "latency_ms": 1087,
       "error": null,
       "note": "DocSmith document API: live x402 v2 conformance audit of one advertised endpoint. Confirmed in /v1/pricing and /.well-known/x402.",
       "checks": [
@@ -517,8 +517,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:18Z",
-      "latency_ms": 592,
+      "checked_at": "2026-12-24T18:54:16Z",
+      "latency_ms": 1204,
       "error": null,
       "note": "DocSmith document API: live x402 v2 conformance audit of up to 60 endpoints at once. Confirmed in /v1/pricing and /.well-known/x402.",
       "checks": [
@@ -618,8 +618,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:19Z",
-      "latency_ms": 194,
+      "checked_at": "2026-12-24T18:54:17Z",
+      "latency_ms": 921,
       "error": null,
       "note": "DocSmith document API: settlement reliability report for one x402 endpoint, built from the public vet402 observatory ledger. Confirmed in /v1/pricing and /.well-known/x402.",
       "checks": [
@@ -719,8 +719,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:19Z",
-      "latency_ms": 175,
+      "checked_at": "2026-12-24T18:54:18Z",
+      "latency_ms": 285,
       "error": null,
       "note": "SKDataLabs public API endpoint (accounting / stablecoin reconciliation). Third-party service, not operated by us.",
       "checks": [
@@ -820,8 +820,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:19Z",
-      "latency_ms": 161,
+      "checked_at": "2026-12-24T18:54:18Z",
+      "latency_ms": 279,
       "error": null,
       "note": "SKDataLabs public API endpoint (B2B leads). Third-party service, not operated by us.",
       "checks": [
@@ -921,8 +921,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:19Z",
-      "latency_ms": 164,
+      "checked_at": "2026-12-24T18:54:19Z",
+      "latency_ms": 213,
       "error": null,
       "note": "SKDataLabs public API endpoint (B2B partners). Third-party service, not operated by us.",
       "checks": [
@@ -1022,8 +1022,8 @@
       "passed": 14,
       "total": 14,
       "failing": [],
-      "checked_at": "2026-12-24T17:22:20Z",
-      "latency_ms": 120,
+      "checked_at": "2026-12-24T18:54:19Z",
+      "latency_ms": 163,
       "error": null,
       "note": "SKDataLabs public API endpoint (B2B federal award winners). Third-party service, not operated by us.",
       "checks": [
@@ -1127,8 +1127,8 @@
         "extra_version",
         "discovery_document"
       ],
-      "checked_at": "2026-12-24T17:22:20Z",
-      "latency_ms": 1454,
+      "checked_at": "2026-12-24T18:54:19Z",
+      "latency_ms": 2195,
       "error": null,
       "note": "PopaDex public calculations API endpoint (disposable income comparison). Third-party service, not operated by us; the checker tries unpaid GET then the POST fallback.",
       "checks": [
@@ -1232,8 +1232,8 @@
         "extra_version",
         "discovery_document"
       ],
-      "checked_at": "2026-12-24T17:22:21Z",
-      "latency_ms": 1053,
+      "checked_at": "2026-12-24T18:54:21Z",
+      "latency_ms": 1164,
       "error": null,
       "note": "PopaDex public calculations API endpoint (tax estimate). Third-party service, not operated by us; the checker tries unpaid GET then the POST fallback.",
       "checks": [
