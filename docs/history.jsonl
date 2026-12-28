@@ -635,3 +635,16 @@
 {"generated_at":"2026-12-27T23:22:17Z","id":"skdatalabs-federal-award-winners","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":190,"error":null}
 {"generated_at":"2026-12-27T23:22:17Z","id":"popadex-disposable-income-compare","grade":"B","score":"11/14","passed":11,"total":14,"status":402,"failing":["extra_name","extra_version","discovery_document"],"latency_ms":1346,"error":null}
 {"generated_at":"2026-12-27T23:22:17Z","id":"popadex-tax-estimate","grade":"B","score":"11/14","passed":11,"total":14,"status":402,"failing":["extra_name","extra_version","discovery_document"],"latency_ms":1089,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-text-extract","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":691,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-table-normalize","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":629,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-invoice-parse","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":452,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-document-preview","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":732,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-audit-endpoint","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":412,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-audit-batch","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":321,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"docsmith-reliability-report","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":417,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"skdatalabs-stablecoin-reconcile","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":252,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"skdatalabs-b2b-leads","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":197,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"skdatalabs-b2b-partners","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":140,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"skdatalabs-federal-award-winners","grade":"A","score":"14/14","passed":14,"total":14,"status":402,"failing":[],"latency_ms":149,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"popadex-disposable-income-compare","grade":"B","score":"11/14","passed":11,"total":14,"status":402,"failing":["extra_name","extra_version","discovery_document"],"latency_ms":1569,"error":null}
+{"generated_at":"2026-12-28T05:22:12Z","id":"popadex-tax-estimate","grade":"B","score":"11/14","passed":11,"total":14,"status":402,"failing":["extra_name","extra_version","discovery_document"],"latency_ms":576,"error":null}
